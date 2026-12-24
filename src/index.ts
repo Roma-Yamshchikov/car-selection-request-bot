@@ -9,6 +9,7 @@ type UserData = {
   step: string;
   phone: string;
   name?: string;
+  email?: string;
 };
 
 const users: Record<number, UserData> = {};
@@ -28,10 +29,13 @@ bot.command('start', (ctx) =>
 bot.callbackQuery('selection', async (ctx) => {
   await ctx.answerCallbackQuery();
 
-  await ctx.reply(`${progressBar(1, 6)}\n\nНатисніть внизу екрана\n📞Поділитися номером⬇`, {
-    parse_mode: 'HTML',
-    reply_markup: keyboards.phoneKeyboard,
-  });
+  await ctx.reply(
+    `${progressBar(1, 6)}\n\nНатисніть внизу екрана\n📞Поділитися номером⬇`,
+    {
+      parse_mode: 'HTML',
+      reply_markup: keyboards.phoneKeyboard,
+    },
+  );
 });
 
 bot.on('message:contact', async (ctx) => {
@@ -50,11 +54,13 @@ bot.on('message:contact', async (ctx) => {
 
   users[senderId] = { step: 'waitName', phone: sentPhoneNumber };
 
+  await ctx.reply('Номер успішно підтверджено👍', {
+    reply_markup: { remove_keyboard: true },
+  });
   await ctx.reply(
-    `${progressBar(2, 6)}\n\nНомер успішно підтверджено👍\nДавайте з Вами знайомимося 😊\n<b>Напишіть Ваше ім'я</b>🤗`,
+    `${progressBar(2, 6)}\n\nДавайте з Вами знайомимося 😊\n\n<b>Напишіть Ваше ім'я</b>🤗`,
     {
       parse_mode: 'HTML',
-      reply_markup: { remove_keyboard: true },
     },
   );
 });
@@ -75,7 +81,15 @@ bot.on('message:text', async (ctx) => {
   if (user.step === 'waitName') {
     user.name = normalizeText;
     user.step = 'waitEmail';
-    ctx.reply();
+    await ctx.reply(`Привіт ${normalizeText}🤗\n\n`);
+    await ctx.reply(
+      `${progressBar(3, 6)}\n\nДля отримання договору напишіть Ваш контактний <b>@email</b>`,
+      {
+        parse_mode: 'HTML',
+      },
+    );
+
+    return;
   }
 });
 
