@@ -1,8 +1,17 @@
 import 'dotenv/config';
 import { Bot, InputFile } from 'grammy';
 import { keyboards } from './keyboards.js';
+import { progressBar } from './ui.js';
 
 const botToken = process.env.BOT_TOKEN;
+
+type UserData = {
+  step: string;
+  phone: string;
+  name?: string;
+};
+
+const users: Record<number, UserData> = {};
 
 if (!botToken) {
   throw new Error('BOT_TOKEN is not set in .env');
@@ -19,16 +28,18 @@ bot.command('start', (ctx) =>
 bot.callbackQuery('selection', async (ctx) => {
   await ctx.answerCallbackQuery();
 
-  await ctx.reply('Натисніть внизу екрана\n📞Поділитися номером⬇', {
+  await ctx.reply(`${progressBar(1, 6)}\n\nНатисніть внизу екрана\n📞Поділитися номером⬇`, {
+    parse_mode: 'HTML',
     reply_markup: keyboards.phoneKeyboard,
   });
 });
 
 bot.on('message:contact', async (ctx) => {
-  const { user_id: contactOwnerId } = ctx.message.contact;
+  const { user_id: phoneNumberOwnerId, phone_number: sentPhoneNumber } =
+    ctx.message.contact;
   const senderId = ctx.from.id;
 
-  if (contactOwnerId !== senderId) {
+  if (phoneNumberOwnerId !== senderId) {
     await ctx.reply('❗️Підтвердіть саме ваш номер телефону❗️');
     await ctx.reply('Натисніть внизу екрана\n📞Поділитися номером⬇', {
       reply_markup: keyboards.phoneKeyboard,
@@ -37,12 +48,35 @@ bot.on('message:contact', async (ctx) => {
     return;
   }
 
+  users[senderId] = { step: 'waitName', phone: sentPhoneNumber };
+
   await ctx.reply(
-    "Номер успішно підтверджено\nДавайте з Вами знайомимося 😊\nНапишіть Ваше ім'я🤗",
+    `${progressBar(2, 6)}\n\nНомер успішно підтверджено👍\nДавайте з Вами знайомимося 😊\n<b>Напишіть Ваше ім'я</b>🤗`,
     {
+      parse_mode: 'HTML',
       reply_markup: { remove_keyboard: true },
     },
   );
+});
+
+bot.on('message:text', async (ctx) => {
+  const senderId = ctx.from.id;
+  const user = users[senderId];
+  const normalizeText = ctx.message.text.trim();
+
+  if (!user) {
+    await ctx.reply('Оберіть, будь ласка, спочатку послугу 👇', {
+      reply_markup: keyboards.buttonsMenuStart,
+    });
+
+    return;
+  }
+
+  if (user.step === 'waitName') {
+    user.name = normalizeText;
+    user.step = 'waitEmail';
+    ctx.reply();
+  }
 });
 
 bot.catch((err) => {
