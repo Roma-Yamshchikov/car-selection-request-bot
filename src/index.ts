@@ -86,7 +86,7 @@ bot.on('message:text', async (ctx) => {
     user.step = 'waitEmail';
     await ctx.reply(`Привіт ${normalizeText}🤗\n\n`);
     await ctx.reply(
-      `${progressBar(3, 6)}\n\nДля отримання договору напишіть Ваш контактний <b>@email</b>`,
+      `${progressBar(3, 6)}\n\nДля отримання договору напишіть Ваш контактний <b>email</b>`,
       {
         parse_mode: 'HTML',
       },
