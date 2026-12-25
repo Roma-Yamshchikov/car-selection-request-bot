@@ -2,15 +2,10 @@ import 'dotenv/config';
 import { Bot, InputFile } from 'grammy';
 import { keyboards } from './keyboards.js';
 import { progressBar } from './ui.js';
+import type { UserData } from './types/UserData.js';
+import { isValidName } from './validators/name.js';
 
 const botToken = process.env.BOT_TOKEN;
-
-type UserData = {
-  step: string;
-  phone: string;
-  name?: string;
-  email?: string;
-};
 
 const users: Record<number, UserData> = {};
 
@@ -79,6 +74,13 @@ bot.on('message:text', async (ctx) => {
   }
 
   if (user.step === 'waitName') {
+    if (!isValidName(normalizeText)) {
+      await ctx.reply(
+        "❗️ Не вдалося розпізнати ім'я.\nНапишіть, будь ласка, тільки ім'я літерами, без цифр і смайлів.\nНаприклад: Олександр або Анна-Марія",
+      );
+
+      return;
+    }
     user.name = normalizeText;
     user.step = 'waitEmail';
     await ctx.reply(`Привіт ${normalizeText}🤗\n\n`);
