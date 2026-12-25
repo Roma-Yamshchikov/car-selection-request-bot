@@ -4,6 +4,7 @@ import { keyboards } from './keyboards.js';
 import { progressBar } from './ui.js';
 import type { UserData } from './types/UserData.js';
 import { isValidName } from './validators/name.js';
+import { isValidEmail } from './validators/email.js';
 
 const botToken = process.env.BOT_TOKEN;
 
@@ -90,6 +91,27 @@ bot.on('message:text', async (ctx) => {
         parse_mode: 'HTML',
       },
     );
+
+    return;
+  }
+
+  if (user.step === 'waitEmail') {
+    if (!isValidEmail(normalizeText)) {
+      await ctx.reply(
+        '❗️ Не вдалося розпізнати email.\nПереконайтеся, що в адресі є @ і крапка, а пробілів немає.\nНаприклад: sasha@gmail.com',
+      );
+
+      return;
+    }
+
+    user.email = normalizeText.toLowerCase();
+    user.step = 'waitBudget';
+
+    await ctx.reply(`Супер email: ${user.email} збережено 👍\n\nЗалишилося ще кілька кроків :)`);
+    await ctx.reply(`${progressBar(4, 6)}\n\nУ якому бюджеті шукаєте авто? 💰`, {
+      parse_mode: 'HTML',
+      reply_markup: keyboards.budgetKeyboard,
+    });
 
     return;
   }
