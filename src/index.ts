@@ -22,8 +22,30 @@ bot.command('start', (ctx) =>
   }),
 );
 
-bot.callbackQuery('selection', async (ctx) => {
+bot.callbackQuery('restart', async (ctx) => {
   await ctx.answerCallbackQuery();
+  const senderId = ctx.from.id;
+  delete users[senderId];
+  await ctx.replyWithPhoto(new InputFile('assets/logog-bot-car.webp'), {
+    caption: '👋 Привіт! Яка послуга вас цікавить? 🚘',
+    reply_markup: keyboards.buttonsMenuStart,
+  });
+});
+
+bot.callbackQuery('selection', async (ctx) => {
+  const senderId = ctx.from.id;
+  const user = users[senderId];
+  await ctx.answerCallbackQuery();
+
+  if (user) {
+    await ctx.reply(
+      'У вас уже є незаповнена заявка 📝\n\nЯкщо хочете почати спочатку, натисніть кнопку нижче',
+      {
+        reply_markup: keyboards.restart,
+      },
+    );
+    return;
+  }
 
   await ctx.reply(
     `${progressBar(1, 6)}\n\nНатисніть внизу екрана\n📞Поділитися номером⬇`,
@@ -107,14 +129,49 @@ bot.on('message:text', async (ctx) => {
     user.email = normalizeText.toLowerCase();
     user.step = 'waitBudget';
 
-    await ctx.reply(`Супер email: ${user.email} збережено 👍\n\nЗалишилося ще кілька кроків :)`);
-    await ctx.reply(`${progressBar(4, 6)}\n\nУ якому бюджеті шукаєте авто? 💰`, {
-      parse_mode: 'HTML',
-      reply_markup: keyboards.budgetKeyboard,
-    });
-
+    await ctx.reply(
+      `Супер email: ${user.email} збережено 👍\n\nЗалишилося ще кілька кроків :)`,
+    );
+    await ctx.reply(
+      `${progressBar(4, 6)}\n\nУ якому бюджеті шукаєте авто? 💰`,
+      {
+        parse_mode: 'HTML',
+        reply_markup: keyboards.budgetKeyboard,
+      },
+    );
     return;
   }
+});
+
+bot.callbackQuery(/^budget_/, async (ctx) => {
+  const senderId = ctx.from.id;
+  const user = users[senderId];
+  const selectedBudget = ctx.callbackQuery.data;
+
+  if (!user) {
+    await ctx.answerCallbackQuery();
+    await ctx.reply(
+      'Ой, анкету скинуто 🙈 Оберіть послугу, щоб почати заново 👇',
+      {
+        reply_markup: keyboards.buttonsMenuStart,
+      },
+    );
+    return;
+  }
+
+  if (user.step !== 'waitBudget') {
+    await ctx.answerCallbackQuery('Цей крок уже пройдено ✅');
+    return;
+  }
+
+  await ctx.answerCallbackQuery();
+  user.budget = selectedBudget;
+  user.step = 'waitCity';
+
+  await ctx.reply(`Ваш бюджет збережено ${selectedBudget}💲`);
+  await ctx.reply(`${progressBar(5, 6)}\n\n`, {
+    parse_mode: 'HTML',
+  });
 });
 
 bot.catch((err) => {

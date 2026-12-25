@@ -3,4 +3,5 @@ export type UserData = {
   phone: string;
   name?: string;
   email?: string;
+  budget?: string;
 };

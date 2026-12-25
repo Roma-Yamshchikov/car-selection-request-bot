@@ -15,14 +15,17 @@ const phoneKeyboard = new Keyboard()
   .oneTime();
 
 const budgetKeyboard = new InlineKeyboard()
-.text('до 5 000 $', 'budget_0_5000')
-.text('5-10 тис. $', 'budget_5000_10000')
-.row()
-.text('10-20 тис. $', 'budget_10000_20000')
-.text('понад 20 тис. $', 'budget_20000_plus');
+  .text('до 5 000 $', 'budget_0_5000')
+  .text('5-10 тис. $', 'budget_5000_10000')
+  .row()
+  .text('10-20 тис. $', 'budget_10000_20000')
+  .text('понад 20 тис. $', 'budget_20000_plus');
+
+const restart = new InlineKeyboard().text('🔄 Почати спочатку', 'restart');
 
 export const keyboards = {
   buttonsMenuStart,
   phoneKeyboard,
   budgetKeyboard,
+  restart,
 };

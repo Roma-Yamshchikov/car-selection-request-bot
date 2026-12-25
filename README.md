@@ -22,6 +22,7 @@ For 3 years I helped people choose and check used cars before buying. Every requ
 ## Features
 
 ### ✅ Done
+
 - Welcome message with service selection buttons
 - Step-by-step questionnaire with a progress barм
 - Phone sharing via Telegram button with ownership check
@@ -30,6 +31,7 @@ For 3 years I helped people choose and check used cars before buying. Every requ
 - Global error handler
 
 ### 🔜 Next
+
 - Save requests to PostgreSQL (Sequelize)
 - Notification to the admin about a new request
 - Request summary with confirm / edit buttons
@@ -63,12 +65,12 @@ For 3 years I helped people choose and check used cars before buying. Every requ
 
 ## Scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Run the bot with auto-restart on file changes |
-| `npm run build` | Compile TypeScript to `dist` |
-| `npm start` | Run the compiled bot |
-| `npm run lint` | Format code with Prettier and check it with ESLint |
+| Command         | Description                                        |
+| --------------- | -------------------------------------------------- |
+| `npm run dev`   | Run the bot with auto-restart on file changes      |
+| `npm run build` | Compile TypeScript to `dist`                       |
+| `npm start`     | Run the compiled bot                               |
+| `npm run lint`  | Format code with Prettier and check it with ESLint |
 
 ## Project structure
 
