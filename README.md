@@ -11,6 +11,10 @@ Telegram bot that collects client requests for used car selection and pre-purcha
 
 > 🛠 **Work in progress.** This is the first stage of the project. Database storage and an admin panel are coming next.
 
+<p align="center">
+  <img src="screenshots/bot-car-logo.webp" alt="Bot welcome screen" width="320">
+</p>
+
 ## Why
 
 For 3 years I helped people choose and check used cars before buying. Every request started with the same long phone call: budget, preferred brands, how urgent it is. This bot takes over that first step, so the call starts with a ready request.
@@ -19,7 +23,7 @@ For 3 years I helped people choose and check used cars before buying. Every requ
 
 ### ✅ Done
 - Welcome message with service selection buttons
-- Step-by-step questionnaire with a progress bar
+- Step-by-step questionnaire with a progress barм
 - Phone sharing via Telegram button with ownership check
 - Name and email validation
 - Budget selection with inline buttons
