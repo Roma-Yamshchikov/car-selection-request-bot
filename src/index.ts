@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { Bot, InputFile } from 'grammy';
-import { keyboards } from './keyboards.js';
-import { progressBar } from './ui.js';
+import { BUDGET_LABELS, keyboards } from './keyboards.js';
+import { buildSummary, progressBar } from './ui.js';
 import type { UserData } from './types/UserData.js';
 import { isValidName } from './validators/name.js';
 import { isValidEmail } from './validators/email.js';
@@ -147,7 +147,7 @@ bot.on('message:text', async (ctx) => {
     const normalizeCity = formatCity(normalizeText);
     if (!isValidCity(normalizeCity)) {
       await ctx.reply(
-        '❗️ Не вдалося розпізнати назву міста.\nНапишіть, будь ласка, тільки назву літерами, без цифр і смайлів.\nНаприклад: Київ або Біла Церква',
+        `❗️ Не вдалося розпізнати назву міста.\nНапишіть, будь ласка, тільки назву літерами, без цифр і смайлів.\nНаприклад: Київ або Біла Церква`,
       );
       return;
     }
@@ -157,11 +157,43 @@ bot.on('message:text', async (ctx) => {
 
     await ctx.reply(`Місто ми зберегли ${normalizeCity}🏙`);
     await ctx.reply(
-      `${progressBar(6, 6)}\n Залишився останній крок!:)\n\nОпишіть свої побажання, яке авто ви хочете, можливо конкретну марку!\n`,
+      `${progressBar(6, 6)}\nЗалишився останній крок!:)\n\nОпишіть свої побажання, яке авто ви хочете, можливо конкретну марку!\n`,
       {
         parse_mode: 'HTML',
       },
     );
+    return;
+  }
+
+  if (user.step === 'waitDescription') {
+    if (normalizeText.length < 10) {
+      await ctx.reply(
+        `✏️ Опишіть, будь ласка, трохи детальніше.
+Наприклад: яке авто шукаєте, які марки подобаються, для чого потрібна машина.
+Мінімум 10 символів.❗️`,
+      );
+      return;
+    }
+
+    if (normalizeText.length > 1000) {
+      await ctx.reply(
+        '📏 Опис вийшов задовгим.\nБудь ласка, скоротіть його до 1000 символів, залиште основне, що важливо при виборі авто.\nДеталі ми обговоримо під час дзвінка 📞',
+      );
+      return;
+    }
+
+    user.description = normalizeText;
+    user.step = 'waitConfirm';
+
+    await ctx.reply(
+      'Супер🤩!  Не хвилюйтеся! Наша команда підбере Вам найкраще авто👌😎',
+    );
+    await ctx.reply(
+      'Якщо все OK! то натисніть Відправити✅\nабо 🔄 Почати спочатку',
+    );
+    await ctx.reply(buildSummary(user), {
+      reply_markup: keyboards.confirm,
+    });
     return;
   }
 });
@@ -191,7 +223,7 @@ bot.callbackQuery(/^budget_/, async (ctx) => {
   user.budget = selectedBudget;
   user.step = 'waitCity';
 
-  await ctx.reply(`Ваш бюджет збережено💲`);
+  await ctx.reply(`Ваш бюджет збережено ${BUDGET_LABELS[selectedBudget]}💲`);
   await ctx.reply(`${progressBar(5, 6)}\n\nЗ якого Ви міста? 🏙`, {
     parse_mode: 'HTML',
   });

@@ -5,4 +5,5 @@ export type UserData = {
   email?: string;
   budget?: string;
   city?: string;
+  description?: string;
 };
