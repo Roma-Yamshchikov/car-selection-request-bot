@@ -5,6 +5,7 @@ import { progressBar } from './ui.js';
 import type { UserData } from './types/UserData.js';
 import { isValidName } from './validators/name.js';
 import { isValidEmail } from './validators/email.js';
+import { formatCity, isValidCity } from './validators/city.js';
 
 const botToken = process.env.BOT_TOKEN;
 
@@ -72,7 +73,7 @@ bot.on('message:contact', async (ctx) => {
 
   users[senderId] = { step: 'waitName', phone: sentPhoneNumber };
 
-  await ctx.reply('Номер успішно підтверджено👍', {
+  await ctx.reply(`Номер успішно підтверджено👍\n${sentPhoneNumber}☎️`, {
     reply_markup: { remove_keyboard: true },
   });
   await ctx.reply(
@@ -141,6 +142,19 @@ bot.on('message:text', async (ctx) => {
     );
     return;
   }
+
+  if (user.step === 'waitCity') {
+    const normalizeCity = formatCity(normalizeText);
+    if (!isValidCity(normalizeCity)) {
+      await ctx.reply(
+        '❗️ Не вдалося розпізнати назву міста.\nНапишіть, будь ласка, тільки назву літерами, без цифр і смайлів.\nНаприклад: Київ або Біла Церква',
+      );
+      return;
+    }
+
+    user.city = normalizeCity;
+    user.step = 'waitText';
+  }
 });
 
 bot.callbackQuery(/^budget_/, async (ctx) => {
@@ -168,8 +182,8 @@ bot.callbackQuery(/^budget_/, async (ctx) => {
   user.budget = selectedBudget;
   user.step = 'waitCity';
 
-  await ctx.reply(`Ваш бюджет збережено ${selectedBudget}💲`);
-  await ctx.reply(`${progressBar(5, 6)}\n\n`, {
+  await ctx.reply(`Ваш бюджет збережено💲`);
+  await ctx.reply(`${progressBar(5, 6)}\n\nЗ якого Ви міста? 🏙`, {
     parse_mode: 'HTML',
   });
 });

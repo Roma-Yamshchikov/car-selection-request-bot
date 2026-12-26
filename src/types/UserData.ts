@@ -4,4 +4,5 @@ export type UserData = {
   name?: string;
   email?: string;
   budget?: string;
+  city?: string;
 };
