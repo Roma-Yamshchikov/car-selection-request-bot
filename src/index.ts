@@ -153,7 +153,16 @@ bot.on('message:text', async (ctx) => {
     }
 
     user.city = normalizeCity;
-    user.step = 'waitText';
+    user.step = 'waitDescription';
+
+    await ctx.reply(`Місто ми зберегли ${normalizeCity}🏙`);
+    await ctx.reply(
+      `${progressBar(6, 6)}\n Залишився останній крок!:)\n\nОпишіть свої побажання, яке авто ви хочете, можливо конкретну марку!\n`,
+      {
+        parse_mode: 'HTML',
+      },
+    );
+    return;
   }
 });
 
